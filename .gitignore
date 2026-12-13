@@ -1,0 +1,7 @@
+
+# Ignore the wakatime stuff
+.wakatime-project
+#ignore macos stuff
+.DS_Store
+# Ignore the rust stuff
+/target
