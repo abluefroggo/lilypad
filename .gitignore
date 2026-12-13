@@ -4,4 +4,4 @@
 #ignore macos stuff
 .DS_Store
 # Ignore the rust stuff
-/target
+/lilypad_web_browser/target

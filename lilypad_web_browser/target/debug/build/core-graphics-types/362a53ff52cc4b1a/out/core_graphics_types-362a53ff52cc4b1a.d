@@ -1,9 +1,0 @@
-/Users/eliaschen/Desktop/hack club/phantom/lilypad/lilypad_web_browser/target/debug/build/core-graphics-types/362a53ff52cc4b1a/out/core_graphics_types-362a53ff52cc4b1a.d: /Users/eliaschen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/core-graphics-types-0.1.3/src/lib.rs /Users/eliaschen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/core-graphics-types-0.1.3/src/base.rs /Users/eliaschen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/core-graphics-types-0.1.3/src/geometry.rs
-
-/Users/eliaschen/Desktop/hack club/phantom/lilypad/lilypad_web_browser/target/debug/build/core-graphics-types/362a53ff52cc4b1a/out/libcore_graphics_types-362a53ff52cc4b1a.rlib: /Users/eliaschen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/core-graphics-types-0.1.3/src/lib.rs /Users/eliaschen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/core-graphics-types-0.1.3/src/base.rs /Users/eliaschen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/core-graphics-types-0.1.3/src/geometry.rs
-
-/Users/eliaschen/Desktop/hack club/phantom/lilypad/lilypad_web_browser/target/debug/build/core-graphics-types/362a53ff52cc4b1a/out/libcore_graphics_types-362a53ff52cc4b1a.rmeta: /Users/eliaschen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/core-graphics-types-0.1.3/src/lib.rs /Users/eliaschen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/core-graphics-types-0.1.3/src/base.rs /Users/eliaschen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/core-graphics-types-0.1.3/src/geometry.rs
-
-/Users/eliaschen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/core-graphics-types-0.1.3/src/lib.rs:
-/Users/eliaschen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/core-graphics-types-0.1.3/src/base.rs:
-/Users/eliaschen/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/core-graphics-types-0.1.3/src/geometry.rs:
