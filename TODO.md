@@ -1,6 +1,7 @@
 - [ ] thing to do
-- [ ] setup winit
+- [x] setup winit
 - [ ] open a native window and render hardcoded html as actual text and graphics
 - [ ] add themeing
+- [ ] meow
 - [ ] parse actual html pages
 

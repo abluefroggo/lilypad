@@ -9,10 +9,7 @@ use winit::event::{ElementState, KeyEvent, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::window::{Window, WindowId};
 
-use std::thread;
-use std::time::{Duration, Instant};
-
-use crate::graphics::canvas::create_thingy;
+use crate::graphics::canvas::Canvas;
 
 pub struct App {
     window: Option<Rc<Window>>,
@@ -88,11 +85,14 @@ impl App {
         if size.width == 0 || size.height == 0{
             return;
         }
-        let pixmap = create_thingy(size.width, size.height);
+        let mut canvas: Canvas = Canvas::new(size.width, size.height);
+        canvas.clear_color(0, 0, 0, 255);
+        canvas.draw_rect(100.0, 200.0, 100.0, 200.0, tiny_skia::Color::WHITE);
+
 
         let mut buffer = surface.buffer_mut().unwrap();
-
-        let pixels= pixmap.pixels();
+        
+        let pixels = canvas.pixmap().pixels();
 
         for (index, pixel) in pixels.iter().enumerate(){
             let r = pixel.red();
