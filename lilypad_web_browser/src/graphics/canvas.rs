@@ -4,6 +4,7 @@ use tiny_skia::{Color, Paint, PathBuilder, Pixmap, Rect, Stroke, Transform, Pixm
 pub struct Canvas {
     pixmap: Pixmap,
     transform: Transform,
+    prevtransform: Vec<Transform>,
 }
 
 impl Canvas{
@@ -11,6 +12,7 @@ impl Canvas{
         Self{
             pixmap: Pixmap::new(w, h).unwrap(),
             transform: Transform::default(),
+            prevtransform: vec![],
         }
     }
     pub fn pixmap(&self) -> &Pixmap{
@@ -38,6 +40,28 @@ impl Canvas{
         }
     }
 
+   
+    pub fn save(&mut self){
+        self.prevtransform.push(self.transform);
+    }
+    pub fn restore(&mut self){
+        if !self.prevtransform.is_empty(){
+            self.transform = self.prevtransform.pop().unwrap();
+        }
+    }
+
+    pub fn translate(&mut self, x: f32, y: f32){
+        let base = self.transform;
+        self.transform = base.post_translate(x, y);
+    }
+    pub fn scale(&mut self, x: f32, y: f32){
+        let base = self.transform;
+        self.transform = base.post_scale(x, y);
+    }
+    pub fn rotate(&mut self, a: f32){
+        let base = self.transform;
+        self.transform = base.post_rotate(a);
+    }
 
     pub fn clear_color(&mut self, r: u8, g: u8, b: u8, a: u8){
         self.pixmap.fill(Color::from_rgba8(r, g, b, a));
@@ -54,18 +78,18 @@ impl Canvas{
 
     pub fn fill_path(&mut self, path: &tiny_skia::Path, color: Color){
         let paint = Self::paint(color);
-        self.pixmap.fill_path(path, &paint, tiny_skia::FillRule::Winding, Transform::identity(), None); 
+        self.pixmap.fill_path(path, &paint, tiny_skia::FillRule::Winding, self.transform, None); 
     }
     pub fn stroke_path(&mut self, path: &tiny_skia::Path, color: Color, stroke: &Stroke){
         let paint = Self::paint(color);
-        self.pixmap.stroke_path(path, &paint, stroke, Transform::identity(), None);
+        self.pixmap.stroke_path(path, &paint, stroke, self.transform, None);
     }
 
     pub fn draw_rect(&mut self, x: f32, y: f32, w: f32, h: f32, color: Color){
         let mut paint = Paint::default();
         paint.set_color(color);
         let rect = Rect::from_xywh(x, y, w, h).unwrap();
-        self.pixmap.fill_rect(rect, &paint, Transform::identity(), None);
+        self.pixmap.fill_rect(rect, &paint, self.transform, None);
     }
     pub fn stroke_rect(&mut self, x: f32, y: f32, w: f32, h: f32, color: Color, stroke: &Stroke){
         let path = PathBuilder::from_rect(Rect::from_xywh(x, y, w, h).unwrap());
@@ -82,7 +106,7 @@ impl Canvas{
         let mut paint = Paint::default();
         paint.set_color(color);
         let path = PathBuilder::from_circle(cx, cy, radius).unwrap();
-        self.pixmap.fill_path(&path, &paint, tiny_skia::FillRule::Winding, Transform::identity(), None);
+        self.pixmap.fill_path(&path, &paint, tiny_skia::FillRule::Winding, self.transform, None);
     }
     pub fn stroke_circle(&mut self, cx: f32, cy: f32, radius: f32, color: Color, stroke: &Stroke){
         let path = PathBuilder::from_circle(cx, cy, radius).unwrap();
@@ -92,7 +116,7 @@ impl Canvas{
         let mut paint = Paint::default();
         paint.set_color(color);
         let path = PathBuilder::from_oval(Rect::from_xywh(x, y, w, h).unwrap()).unwrap();
-        self.pixmap.fill_path(&path, &paint, tiny_skia::FillRule::Winding, Transform::identity(), None);
+        self.pixmap.fill_path(&path, &paint, tiny_skia::FillRule::Winding, self.transform, None);
     }
     pub fn stroke_oval(&mut self, x: f32, y: f32, w: f32, h: f32, color: Color, stroke: &Stroke){
         let rect = Rect::from_xywh(x, y, w, h).unwrap();

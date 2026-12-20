@@ -95,6 +95,11 @@ impl App {
 
         self.canvas.clear_color(0, 0, 0, 255);
         self.canvas.draw_rect(100.0, 200.0, 100.0, 200.0, tiny_skia::Color::WHITE);
+        self.canvas.save();
+        self.canvas.translate(100.0, 100.0);
+        self.canvas.draw_rect(100.0, 200.0, 100.0, 200.0, tiny_skia::Color::WHITE);
+        self.canvas.restore();
+        self.canvas.draw_rect(100.0, 200.0, 100.0, 200.0, tiny_skia::Color::WHITE);
         self.canvas.stroke_rect(400.0, 200.0, 100.0, 200.0, tiny_skia::Color::WHITE, &tiny_skia::Stroke::default());
         self.canvas.draw_oval(100.0, 300.0, 100.0, 200.0, tiny_skia::Color::from_rgba8(28, 99, 70, 255));
         let mut buffer = surface.buffer_mut().unwrap();
