@@ -3,57 +3,41 @@ use tiny_skia::{Color, Paint, PathBuilder, Pixmap, Rect, Stroke, Transform, Pixm
 
 pub struct Canvas {
     pixmap: Pixmap,
-    width: u32,
-    height: u32,
-
+    transform: Transform,
 }
 
 impl Canvas{
     pub fn new(w: u32, h: u32) -> Self{
         Self{
             pixmap: Pixmap::new(w, h).unwrap(),
-            width: w,
-            height: h,
+            transform: Transform::default(),
         }
     }
     pub fn pixmap(&self) -> &Pixmap{
         &self.pixmap
     }
+    pub fn width(&self) -> u32{
+        self.pixmap.width()
+    }
+    pub fn height(&self) -> u32{
+        self.pixmap.height()
+    }
 
     pub fn resize(&mut self, w: u32, h: u32){
         let mut resize = false;
-        if self.pixmap.width() != w{
+        if self.pixmap.width() != w && w > 0 && h > 0{
             resize = true;
         }
-        if self.pixmap.height() != h{
+        if self.pixmap.height() != h && w > 0 && h > 0{
             resize = true;
         }
         if resize{
-            let mut new = Pixmap::new(w, h).unwrap();
-            let scale_x = w as f32 / self.pixmap.width() as f32;
-            let scale_y = h as f32 / self.pixmap.height() as f32;
-            let transform = Transform::from_scale(scale_x, scale_y);
-            let paint = PixmapPaint {
-                quality: FilterQuality::Bicubic,
-                ..Default::default()
-            };
-            new.as_mut().draw_pixmap(0, 0, self.pixmap.as_ref(), &paint, transform, None);
+            let new = Pixmap::new(w, h).unwrap();
             self.pixmap = new;
+            self.clear();
         }
     }
 
-    pub fn width(&self) -> u32{
-        self.width
-    }
-    pub fn height(&self) -> u32{
-        self.height
-    }
-    pub fn set_width(&mut self, w: u32){
-        self.width = w;
-    }
-    pub fn set_height(&mut self, h: u32){
-        self.height = h
-    }
 
     pub fn clear_color(&mut self, r: u8, g: u8, b: u8, a: u8){
         self.pixmap.fill(Color::from_rgba8(r, g, b, a));
