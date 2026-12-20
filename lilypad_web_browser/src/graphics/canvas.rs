@@ -1,5 +1,5 @@
 // maow
-use tiny_skia::{Color, Paint, PathBuilder, Pixmap, Rect, Stroke, Transform};
+use tiny_skia::{Color, Paint, PathBuilder, Pixmap, Rect, Stroke, Transform, PixmapPaint, FilterQuality};
 
 pub struct Canvas {
     pixmap: Pixmap,
@@ -19,15 +19,47 @@ impl Canvas{
     pub fn pixmap(&self) -> &Pixmap{
         &self.pixmap
     }
+
+    pub fn resize(&mut self, w: u32, h: u32){
+        let mut resize = false;
+        if self.pixmap.width() != w{
+            resize = true;
+        }
+        if self.pixmap.height() != h{
+            resize = true;
+        }
+        if resize{
+            let mut new = Pixmap::new(w, h).unwrap();
+            let scale_x = w as f32 / self.pixmap.width() as f32;
+            let scale_y = h as f32 / self.pixmap.height() as f32;
+            let transform = Transform::from_scale(scale_x, scale_y);
+            let paint = PixmapPaint {
+                quality: FilterQuality::Bicubic,
+                ..Default::default()
+            };
+            new.as_mut().draw_pixmap(0, 0, self.pixmap.as_ref(), &paint, transform, None);
+            self.pixmap = new;
+        }
+    }
+
     pub fn width(&self) -> u32{
         self.width
     }
     pub fn height(&self) -> u32{
         self.height
-    }   
+    }
+    pub fn set_width(&mut self, w: u32){
+        self.width = w;
+    }
+    pub fn set_height(&mut self, h: u32){
+        self.height = h
+    }
 
     pub fn clear_color(&mut self, r: u8, g: u8, b: u8, a: u8){
         self.pixmap.fill(Color::from_rgba8(r, g, b, a));
+    }
+    pub fn clear(&mut self){
+        self.pixmap.fill(Color::WHITE);
     }
 
     fn paint(color: Color) -> Paint<'static>{
