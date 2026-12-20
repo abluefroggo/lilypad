@@ -88,8 +88,8 @@ impl App {
         let mut canvas: Canvas = Canvas::new(size.width, size.height);
         canvas.clear_color(0, 0, 0, 255);
         canvas.draw_rect(100.0, 200.0, 100.0, 200.0, tiny_skia::Color::WHITE);
-
-
+        canvas.stroke_rect(400.0, 200.0, 100.0, 200.0, tiny_skia::Color::WHITE, &tiny_skia::Stroke::default());
+        canvas.draw_oval(100.0, 300.0, 100.0, 200.0, tiny_skia::Color::from_rgba8(28, 99, 70, 255));
         let mut buffer = surface.buffer_mut().unwrap();
         
         let pixels = canvas.pixmap().pixels();

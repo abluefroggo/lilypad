@@ -30,16 +30,21 @@ impl Canvas{
         self.pixmap.fill(Color::from_rgba8(r, g, b, a));
     }
 
-    pub fn fill_path(&mut self, path: &tiny_skia::Path, color: Color){
+    fn paint(color: Color) -> Paint<'static>{
         let mut paint = Paint::default();
         paint.set_color(color);
+        paint
+    }
+
+    pub fn fill_path(&mut self, path: &tiny_skia::Path, color: Color){
+        let paint = Self::paint(color);
         self.pixmap.fill_path(path, &paint, tiny_skia::FillRule::Winding, Transform::identity(), None); 
     }
     pub fn stroke_path(&mut self, path: &tiny_skia::Path, color: Color, stroke: &Stroke){
-        let mut paint = Paint::default();
-        paint.set_color(color);
+        let paint = Self::paint(color);
         self.pixmap.stroke_path(path, &paint, stroke, Transform::identity(), None);
     }
+
     pub fn draw_rect(&mut self, x: f32, y: f32, w: f32, h: f32, color: Color){
         let mut paint = Paint::default();
         paint.set_color(color);
@@ -47,19 +52,15 @@ impl Canvas{
         self.pixmap.fill_rect(rect, &paint, Transform::identity(), None);
     }
     pub fn stroke_rect(&mut self, x: f32, y: f32, w: f32, h: f32, color: Color, stroke: &Stroke){
-        let mut paint = Paint::default();
-        paint.set_color(color);
         let path = PathBuilder::from_rect(Rect::from_xywh(x, y, w, h).unwrap());
-        self.pixmap.stroke_path(&path, &paint, stroke, Transform::identity(), None);
+        self.stroke_path(&path, color, stroke);
     }
     pub fn draw_line(&mut self, x: f32, y: f32, x2: f32, y2: f32, color: Color, stroke: &Stroke){
-        let mut paint = Paint::default();
-        paint.set_color(color);
         let mut path = PathBuilder::new();
         path.move_to(x, y);
         path.line_to(x2, y2);
         let path = path.finish().unwrap();
-        self.pixmap.stroke_path(&path, &paint, stroke, Transform::identity(), None);
+        self.stroke_path(&path, color, stroke);
     }
     pub fn draw_circle(&mut self, cx: f32, cy: f32, radius: f32, color: Color){
         let mut paint = Paint::default();
@@ -68,10 +69,8 @@ impl Canvas{
         self.pixmap.fill_path(&path, &paint, tiny_skia::FillRule::Winding, Transform::identity(), None);
     }
     pub fn stroke_circle(&mut self, cx: f32, cy: f32, radius: f32, color: Color, stroke: &Stroke){
-        let mut paint = Paint::default();
-        paint.set_color(color);
         let path = PathBuilder::from_circle(cx, cy, radius).unwrap();
-        self.pixmap.stroke_path(&path, &paint, stroke, Transform::identity(), None);  
+        self.stroke_path(&path, color, stroke);
     }
     pub fn draw_oval(&mut self, x: f32, y: f32, w: f32, h: f32, color: Color){
         let mut paint = Paint::default();
@@ -80,11 +79,9 @@ impl Canvas{
         self.pixmap.fill_path(&path, &paint, tiny_skia::FillRule::Winding, Transform::identity(), None);
     }
     pub fn stroke_oval(&mut self, x: f32, y: f32, w: f32, h: f32, color: Color, stroke: &Stroke){
-        let mut paint = Paint::default();
-        paint.set_color(color);
         let rect = Rect::from_xywh(x, y, w, h).unwrap();
         let path = PathBuilder::from_oval(rect).unwrap();
-        self.pixmap.stroke_path(&path, &paint, stroke, Transform::identity(), None);
+        self.stroke_path(&path, color, stroke);
     }
     
 }
