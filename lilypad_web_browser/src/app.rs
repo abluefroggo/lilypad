@@ -90,10 +90,12 @@ impl App {
         }
 
         if size.width != self.canvas.width() || size.height != self.canvas.height(){
+            surface.resize(NonZeroU32::new(size.width).unwrap(), NonZeroU32::new(size.height).unwrap()).unwrap();
             self.canvas.resize(size.width, size.height);
         }
 
         self.canvas.clear_color(0, 0, 0, 255);
+        self.canvas.reset_transform();
         self.canvas.draw_rect(100.0, 200.0, 100.0, 200.0, tiny_skia::Color::WHITE);
         self.canvas.save();
         self.canvas.translate(100.0, 100.0);

@@ -1,10 +1,16 @@
 // maow
-use tiny_skia::{Color, Paint, PathBuilder, Pixmap, Rect, Stroke, Transform, PixmapPaint, FilterQuality};
+use tiny_skia::{Color, Paint, PathBuilder, Pixmap, Rect, Stroke, Transform, Mask};
+
+pub struct stateSnapshot{
+    transform: Transform,
+    clip: Mask,
+}
 
 pub struct Canvas {
     pixmap: Pixmap,
     transform: Transform,
-    prevtransform: Vec<Transform>,
+    clip: Mask,
+    prev_state: Vec<stateSnapshot>,
 }
 
 impl Canvas{
@@ -12,7 +18,8 @@ impl Canvas{
         Self{
             pixmap: Pixmap::new(w, h).unwrap(),
             transform: Transform::default(),
-            prevtransform: vec![],
+            clip: Mask::new(w, h).unwrap(),
+            prev_state: vec![],
         }
     }
     pub fn pixmap(&self) -> &Pixmap{
@@ -42,25 +49,31 @@ impl Canvas{
 
    
     pub fn save(&mut self){
-        self.prevtransform.push(self.transform);
+        self.prev_state.push(stateSnapshot{transform: self.transform, clip: self.clip.clone()});
     }
     pub fn restore(&mut self){
-        if !self.prevtransform.is_empty(){
-            self.transform = self.prevtransform.pop().unwrap();
+        if !self.prev_state.is_empty(){
+            let prev = self.prev_state.pop().unwrap();
+            self.transform = prev.transform;
+            self.clip = prev.clip; 
         }
     }
-
+    pub fn reset_transform(&mut self){
+        self.transform = Transform::identity();
+        self.prev_state.clear();
+    }
+    
     pub fn translate(&mut self, x: f32, y: f32){
         let base = self.transform;
-        self.transform = base.post_translate(x, y);
+        self.transform = base.pre_translate(x, y);
     }
     pub fn scale(&mut self, x: f32, y: f32){
         let base = self.transform;
-        self.transform = base.post_scale(x, y);
+        self.transform = base.pre_scale(x, y);
     }
     pub fn rotate(&mut self, a: f32){
         let base = self.transform;
-        self.transform = base.post_rotate(a);
+        self.transform = base.pre_rotate(a);
     }
 
     pub fn clear_color(&mut self, r: u8, g: u8, b: u8, a: u8){
@@ -88,7 +101,7 @@ impl Canvas{
     pub fn draw_rect(&mut self, x: f32, y: f32, w: f32, h: f32, color: Color){
         let mut paint = Paint::default();
         paint.set_color(color);
-        let rect = Rect::from_xywh(x, y, w, h).unwrap();
+        let Some(rect) = Rect::from_xywh(x, y, w, h) else { return };
         self.pixmap.fill_rect(rect, &paint, self.transform, None);
     }
     pub fn stroke_rect(&mut self, x: f32, y: f32, w: f32, h: f32, color: Color, stroke: &Stroke){
