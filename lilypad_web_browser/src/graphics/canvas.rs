@@ -1,16 +1,16 @@
 // maow
-use tiny_skia::{Color, Paint, PathBuilder, Pixmap, Rect, Stroke, Transform, Mask};
+use tiny_skia::{Color, Paint, PathBuilder, Pixmap, Rect, Stroke, Transform, Mask, FillRule};
 
-pub struct stateSnapshot{
+pub struct StateSnapshot{
     transform: Transform,
-    clip: Mask,
+    clip: Option<Mask>,
 }
 
 pub struct Canvas {
     pixmap: Pixmap,
     transform: Transform,
-    clip: Mask,
-    prev_state: Vec<stateSnapshot>,
+    clip: Option<Mask>,
+    prev_state: Vec<StateSnapshot>,
 }
 
 impl Canvas{
@@ -18,7 +18,7 @@ impl Canvas{
         Self{
             pixmap: Pixmap::new(w, h).unwrap(),
             transform: Transform::default(),
-            clip: Mask::new(w, h).unwrap(),
+            clip: None,
             prev_state: vec![],
         }
     }
@@ -44,12 +44,14 @@ impl Canvas{
             let new = Pixmap::new(w, h).unwrap();
             self.pixmap = new;
             self.clear();
+            self.clip = None;
+            self.prev_state.clear();
         }
     }
 
    
     pub fn save(&mut self){
-        self.prev_state.push(stateSnapshot{transform: self.transform, clip: self.clip.clone()});
+        self.prev_state.push(StateSnapshot{transform: self.transform, clip: self.clip.clone()});
     }
     pub fn restore(&mut self){
         if !self.prev_state.is_empty(){
@@ -61,6 +63,33 @@ impl Canvas{
     pub fn reset_transform(&mut self){
         self.transform = Transform::identity();
         self.prev_state.clear();
+    }
+
+    pub fn clip_rect(&mut self, x: f32, y: f32, w: f32, h: f32) -> (){
+        let Some(rect) = Rect::from_xywh(x, y, w, h) else{
+            return;
+        };
+        let path = PathBuilder::from_rect(rect);
+        match &mut self.clip{
+            Some(existing) =>{
+                existing.intersect_path(&path, FillRule::Winding, true, self.transform);
+            }
+            None => {
+                let Some(mut mask) = Mask::new(
+                    self.pixmap.width(), 
+                    self.pixmap.height(),
+                ) else { 
+                    return;
+                };
+                mask.fill_path(
+                    &path,
+                    FillRule::Winding,
+                    true,
+                    self.transform,
+                );
+                self.clip = Some(mask);
+            }
+        }   
     }
     
     pub fn translate(&mut self, x: f32, y: f32){
@@ -91,18 +120,18 @@ impl Canvas{
 
     pub fn fill_path(&mut self, path: &tiny_skia::Path, color: Color){
         let paint = Self::paint(color);
-        self.pixmap.fill_path(path, &paint, tiny_skia::FillRule::Winding, self.transform, None); 
+        self.pixmap.fill_path(path, &paint, tiny_skia::FillRule::Winding, self.transform, self.clip.as_ref()); 
     }
     pub fn stroke_path(&mut self, path: &tiny_skia::Path, color: Color, stroke: &Stroke){
         let paint = Self::paint(color);
-        self.pixmap.stroke_path(path, &paint, stroke, self.transform, None);
+        self.pixmap.stroke_path(path, &paint, stroke, self.transform, self.clip.as_ref());
     }
 
     pub fn draw_rect(&mut self, x: f32, y: f32, w: f32, h: f32, color: Color){
         let mut paint = Paint::default();
         paint.set_color(color);
         let Some(rect) = Rect::from_xywh(x, y, w, h) else { return };
-        self.pixmap.fill_rect(rect, &paint, self.transform, None);
+        self.pixmap.fill_rect(rect, &paint, self.transform, self.clip.as_ref());
     }
     pub fn stroke_rect(&mut self, x: f32, y: f32, w: f32, h: f32, color: Color, stroke: &Stroke){
         let path = PathBuilder::from_rect(Rect::from_xywh(x, y, w, h).unwrap());
@@ -119,7 +148,7 @@ impl Canvas{
         let mut paint = Paint::default();
         paint.set_color(color);
         let path = PathBuilder::from_circle(cx, cy, radius).unwrap();
-        self.pixmap.fill_path(&path, &paint, tiny_skia::FillRule::Winding, self.transform, None);
+        self.pixmap.fill_path(&path, &paint, tiny_skia::FillRule::Winding, self.transform, self.clip.as_ref());
     }
     pub fn stroke_circle(&mut self, cx: f32, cy: f32, radius: f32, color: Color, stroke: &Stroke){
         let path = PathBuilder::from_circle(cx, cy, radius).unwrap();
@@ -129,7 +158,7 @@ impl Canvas{
         let mut paint = Paint::default();
         paint.set_color(color);
         let path = PathBuilder::from_oval(Rect::from_xywh(x, y, w, h).unwrap()).unwrap();
-        self.pixmap.fill_path(&path, &paint, tiny_skia::FillRule::Winding, self.transform, None);
+        self.pixmap.fill_path(&path, &paint, tiny_skia::FillRule::Winding, self.transform, self.clip.as_ref());
     }
     pub fn stroke_oval(&mut self, x: f32, y: f32, w: f32, h: f32, color: Color, stroke: &Stroke){
         let rect = Rect::from_xywh(x, y, w, h).unwrap();

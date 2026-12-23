@@ -93,17 +93,28 @@ impl App {
             surface.resize(NonZeroU32::new(size.width).unwrap(), NonZeroU32::new(size.height).unwrap()).unwrap();
             self.canvas.resize(size.width, size.height);
         }
-
-        self.canvas.clear_color(0, 0, 0, 255);
+        self.canvas.clear_color(25, 25, 25, 255);
         self.canvas.reset_transform();
-        self.canvas.draw_rect(100.0, 200.0, 100.0, 200.0, tiny_skia::Color::WHITE);
+
         self.canvas.save();
-        self.canvas.translate(100.0, 100.0);
-        self.canvas.draw_rect(100.0, 200.0, 100.0, 200.0, tiny_skia::Color::WHITE);
+        self.canvas.clip_rect(50.0, 50.0, 150.0, 150.0);
+
+        self.canvas.draw_rect(0.0, 0.0, 300.0, 300.0, tiny_skia::Color::from_rgba8(255, 0, 0, 255));
         self.canvas.restore();
-        self.canvas.draw_rect(100.0, 200.0, 100.0, 200.0, tiny_skia::Color::WHITE);
-        self.canvas.stroke_rect(400.0, 200.0, 100.0, 200.0, tiny_skia::Color::WHITE, &tiny_skia::Stroke::default());
-        self.canvas.draw_oval(100.0, 300.0, 100.0, 200.0, tiny_skia::Color::from_rgba8(28, 99, 70, 255));
+
+        self.canvas.save();
+        self.canvas.clip_rect(250.0, 50.0, 150.0, 150.0);
+        self.canvas.clip_rect(300.0, 100.0, 150.0, 150.0);
+        self.canvas.draw_rect(200.0, 0.0, 300.0, 300.0, tiny_skia::Color::from_rgba8(0, 255, 0, 255));
+        self.canvas.restore();
+
+        self.canvas.save();
+        self.canvas.clip_rect(450.0, 50.0, 100.0, 100.0);
+        self.canvas.draw_rect(400.0, 0.0, 200.0, 200.0, tiny_skia::Color::from_rgba8(0, 0, 255, 255));
+        self.canvas.restore();
+        self.canvas.draw_rect(450.0, 200.0, 100.0, 100.0, tiny_skia::Color::WHITE);
+
+
         let mut buffer = surface.buffer_mut().unwrap();
         
         let pixels = self.canvas.pixmap().pixels();
