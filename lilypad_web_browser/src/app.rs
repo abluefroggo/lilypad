@@ -5,8 +5,8 @@ use std::rc::Rc;
 use softbuffer::{Context, Surface};
 
 use winit::application::ApplicationHandler;
-use winit::event::{ElementState, KeyEvent, WindowEvent};
-use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
+use winit::event::{WindowEvent};
+use winit::event_loop::{ActiveEventLoop};
 use winit::window::{Window, WindowId};
 
 use crate::graphics::canvas::Canvas;
@@ -115,7 +115,7 @@ impl App {
         self.canvas.draw_rect(450.0, 200.0, 100.0, 100.0, tiny_skia::Color::WHITE);
 
 
-        let mut buffer = surface.buffer_mut().unwrap();
+        let Ok(mut buffer) = surface.buffer_mut() else { return };
         
         let pixels = self.canvas.pixmap().pixels();
 
